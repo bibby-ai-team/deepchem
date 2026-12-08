@@ -118,9 +118,11 @@ class SmilesToImage(MolecularFeaturizer):
             # Setup image
             img = np.zeros((self.img_size, self.img_size, 1))
             # Compute bond properties
+            # reshape keeps an empty (0, 3) array for molecules without bonds
             bond_props = np.array(
                 [[2.0, bond.GetBeginAtomIdx(),
-                  bond.GetEndAtomIdx()] for bond in datapoint.GetBonds()])
+                  bond.GetEndAtomIdx()]
+                 for bond in datapoint.GetBonds()]).reshape(-1, 3)
             # Compute atom properties
             atom_props = np.array(
                 [[atom.GetAtomicNum()] for atom in cmol.GetAtoms()])
@@ -132,11 +134,12 @@ class SmilesToImage(MolecularFeaturizer):
             # Setup image
             img = np.zeros((self.img_size, self.img_size, 4))
             # Compute bond properties
+            # reshape keeps an empty (0, 3) array for molecules without bonds
             bond_props = np.array([[
                 bond.GetBondTypeAsDouble(),
                 bond.GetBeginAtomIdx(),
                 bond.GetEndAtomIdx()
-            ] for bond in datapoint.GetBonds()])
+            ] for bond in datapoint.GetBonds()]).reshape(-1, 3)
             # Compute atom properties
             atom_props = np.array([[
                 atom.GetAtomicNum(),
