@@ -89,6 +89,19 @@ class TestSmilesToImage(unittest.TestCase):
         assert features.shape == (2, 80, 80, 4)
         assert not np.allclose(base_features, features)
 
+    def test_smiles_to_image_molecule_without_bonds(self):
+        """Test SmilesToImage for molecules without bonds."""
+        smiles = ["C", "O", "[Na+]"]
+        featurizer = SmilesToImage(img_size=20)
+        features = featurizer.featurize(smiles)
+        assert features.shape == (3, 20, 20, 1)
+        # the atom pixel is still set in the image
+        assert np.any(features != 0, axis=(1, 2, 3)).sum() == 3
+
+        featurizer = SmilesToImage(img_size=20, img_spec='engd')
+        features = featurizer.featurize(smiles)
+        assert features.shape == (3, 20, 20, 4)
+
     def test_smiles_to_image_long_molecule(self):
         """Test SmilesToImage for a molecule which does not fit the image"""
         featurizer = SmilesToImage(img_size=80,
